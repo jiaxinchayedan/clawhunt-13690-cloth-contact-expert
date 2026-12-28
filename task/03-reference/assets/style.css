@@ -1,0 +1,235 @@
+/* style.css — 全部取值来自下面的 CSS 变量；版式规范见 01-brief/需求原文.md「版式规范」一节。
+ * 浅底、墨色文字、单一强调色；强调色只用于当前项与主操作。 */
+:root {
+  --paper: #f1ede4;
+  --surface: #fbf9f4;
+  --stage: #e9e4d8;
+  --ink: #1b1a17;
+  --sub: #57534a;
+  --line: #d9d3c6;
+  --line-strong: #bdb6a7;
+  --accent: #0e7490;
+  --accent-strong: #0b5d74;
+  --on-accent: #ffffff;
+  --cloth: #cbc3b3;
+  --cloth-line: #7f786b;
+  --ball: #2b2a27;
+  --ball-hi: #403e3a;
+  --ball-lo: #191816;
+  --contact-shadow: rgba(20, 18, 15, 0.3);
+  --contact-shadow-0: rgba(20, 18, 15, 0);
+  --radius-card: 6px;
+  --radius-ctl: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 180ms;
+  --dur-in: 240ms;
+  --font: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page { max-width: 1600px; margin: 0 auto; padding: var(--space-4); }
+
+.topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+h1 { margin: 0; font-size: 20px; font-weight: 600; line-height: 28px; }
+
+h2 { margin: 0 0 var(--space-2); font-size: 14px; font-weight: 600; line-height: 20px; }
+
+.chips { display: flex; gap: var(--space-2); margin: var(--space-1) 0 0; font-size: 12px; line-height: 18px; color: var(--sub); }
+
+.chip {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+}
+
+.statusbox { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; line-height: 18px; color: var(--sub); }
+
+.pill {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.ctl {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  padding: 0 var(--space-1);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 432px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.stagecol, .sidecol { display: grid; gap: var(--space-3); min-width: 0; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  animation: rise var(--dur-in) var(--ease) both;
+}
+
+.sidecol .card:nth-child(2) { animation-delay: 60ms; }
+
+.stagecard {
+  position: relative;
+  height: clamp(340px, calc(100vh - 292px), 520px);
+  overflow: hidden;
+  background: var(--stage);
+}
+
+#stage { display: block; width: 100%; height: 100%; }
+
+.dimlabel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.readouts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); }
+
+.ro { display: grid; gap: var(--space-1); align-content: start; min-width: 0; padding: var(--space-2) var(--space-3); }
+
+.ro-label, .ro-unit, .ro-cap { font-size: 12px; line-height: 18px; color: var(--sub); }
+
+.ro-value { font-size: 24px; font-weight: 600; line-height: 28px; font-variant-numeric: tabular-nums; }
+
+.ro-foot { display: flex; gap: var(--space-2); align-items: baseline; }
+
+.controls, .tablecard { padding: var(--space-3); }
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.field label, .field output { font-size: 13px; line-height: 20px; }
+
+.field output { font-variant-numeric: tabular-nums; }
+
+.field input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.scale {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--sub);
+}
+
+.buttons { display: flex; gap: var(--space-2); }
+
+.btn {
+  font: inherit;
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.btn:hover { border-color: var(--ink); }
+
+.btn.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
+.btn.primary:hover { border-color: var(--accent-strong); background: var(--accent-strong); }
+
+.btn:focus-visible, .ctl:focus-visible, .field input:focus-visible, tbody tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 18px; }
+
+th {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--sub);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+th.num, td.num { text-align: right; }
+
+tbody tr { cursor: pointer; transition: background-color var(--dur) var(--ease); }
+
+tbody tr:hover { background: var(--stage); }
+
+tbody tr.current { background: var(--stage); }
+
+tbody tr.current td:first-child { border-left-color: var(--accent); }
+
+.note { margin: var(--space-2) 0 0; font-size: 12px; line-height: 18px; color: var(--sub); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+  .btn, tbody tr { transition: none; }
+}

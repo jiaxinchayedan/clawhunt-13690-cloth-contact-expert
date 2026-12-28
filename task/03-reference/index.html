@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>布料落向球体的接触与悬垂 · 布料模拟 · Visual Coding 物理与工程仿真 · 专家</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="titleblock">
+      <h1 data-type="title">布料落向球体的接触与悬垂</h1>
+      <p class="chips"><span class="chip">布料模拟</span><span class="chip">Visual Coding 物理与工程仿真</span><span class="chip">专家</span></p>
+    </div>
+    <div class="statusbox">
+      <span class="pill" id="status" data-type="aux" data-state="falling">下落中</span>
+      <label class="tier" for="tier" data-type="aux">画质档</label>
+      <select id="tier" class="ctl" aria-label="画质档">
+        <option value="auto">自动</option>
+        <option value="0">高</option>
+        <option value="1">中</option>
+        <option value="2">低</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="stagecol" aria-label="布料网格与读数">
+      <div class="card stagecard">
+        <canvas id="stage" aria-label="布料网格与球体"></canvas>
+        <div class="dimlabel" id="sag-label" data-type="aux" hidden>垂度 —</div>
+      </div>
+      <div class="readouts" id="readouts">
+        <div class="card ro">
+          <span class="ro-label" data-type="aux">下落用时</span>
+          <span class="ro-value" id="ro-fall" data-type="value">—</span>
+          <span class="ro-foot"><span class="ro-unit" data-type="aux">s</span><span class="ro-cap" data-type="aux">中心下落 0.2 m</span></span>
+        </div>
+        <div class="card ro">
+          <span class="ro-label" data-type="aux">最大垂度</span>
+          <span class="ro-value" id="ro-sag" data-type="value">—</span>
+          <span class="ro-foot"><span class="ro-unit" data-type="aux">mm</span><span class="ro-cap" data-type="aux">自支撑顶面量起</span></span>
+        </div>
+        <div class="card ro">
+          <span class="ro-label" data-type="aux">接触质点数</span>
+          <span class="ro-value" id="ro-contact" data-type="value">—</span>
+          <span class="ro-foot"><span class="ro-unit" data-type="aux">个</span><span class="ro-cap" data-type="aux">球面约束生效</span></span>
+        </div>
+        <div class="card ro">
+          <span class="ro-label" data-type="aux">最大拉伸应变</span>
+          <span class="ro-value" id="ro-strain" data-type="value">—</span>
+          <span class="ro-foot"><span class="ro-unit" data-type="aux">%</span><span class="ro-cap" id="ro-strain-cap" data-type="aux">阈值 —</span></span>
+        </div>
+        <div class="card ro">
+          <span class="ro-label" data-type="aux">撕裂标记</span>
+          <span class="ro-value" id="ro-tear" data-type="value">未撕裂</span>
+          <span class="ro-foot"><span class="ro-cap" id="ro-tear-cap" data-type="aux">断裂 0 根</span></span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidecol" aria-label="工况参数与工况表">
+      <section class="card controls">
+        <h2 data-type="section">工况参数</h2>
+        <div class="field">
+          <label for="radius" data-type="body">球半径</label>
+          <output id="radius-out" for="radius" data-type="body">0.180 m</output>
+          <input type="range" id="radius" min="0" max="0.2" step="0.005" value="0.18" aria-label="球半径">
+          <div class="scale"><span data-type="aux">0</span><span data-type="aux">0.10</span><span data-type="aux">0.20 m</span></div>
+        </div>
+        <div class="field">
+          <label for="stiffness" data-type="body">弹簧刚度</label>
+          <output id="stiffness-out" for="stiffness" data-type="body">32.0 kN/m</output>
+          <input type="range" id="stiffness" min="0" max="1000" step="1" value="774" aria-label="弹簧刚度">
+          <div class="scale"><span data-type="aux">3</span><span data-type="aux">对数刻度</span><span data-type="aux">64 kN/m</span></div>
+        </div>
+        <div class="buttons">
+          <button id="btn-pause" class="btn primary" type="button">暂停</button>
+          <button id="btn-reset" class="btn" type="button">重置</button>
+        </div>
+      </section>
+      <section class="card tablecard">
+        <h2 data-type="section">六组工况 · 按最大应变降序</h2>
+        <table id="cases">
+          <thead>
+            <tr>
+              <th scope="col">工况</th>
+              <th scope="col">网格</th>
+              <th scope="col" class="num" title="弹簧刚度，kN/m">kN/m</th>
+              <th scope="col" class="num" title="球半径，m">R/m</th>
+              <th scope="col" class="num" title="接触质点数">接触</th>
+              <th scope="col" class="num" title="最大拉伸应变，%">应变%</th>
+              <th scope="col" class="num" title="最大垂度，mm">垂度mm</th>
+              <th scope="col">撕裂</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="note" data-type="aux">点某一行把该工况载入滑块与画布。</p>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script src="src/cloth-cases.js"></script>
+<script src="src/contact.js"></script>
+<script src="src/cloth.js"></script>
+<script src="src/readouts.js"></script>
+<script>
+/* 页面装配：滑块、暂停与重置、画质档、首帧预热、逐帧推进与重画。求解器、接触与读数分别在 cloth.js、contact.js、readouts.js。 */
+(function () {
+  'use strict';
+  var CLOTH = window.CLOTH, C = CLOTH.CONST;
+  function $(id) { return document.getElementById(id); }
+
+  var canvas = $('stage'), ctx = canvas.getContext('2d');
+  var readouts = CLOTH.createReadouts();
+  var tbody = $('cases').querySelector('tbody');
+  var slRadius = $('radius'), slStiff = $('stiffness'), selTier = $('tier');
+  var btnPause = $('btn-pause'), btnReset = $('btn-reset');
+
+  var cases = CLOTH.CASES.rows.map(function (r) {
+    return { id: r[0], nx: r[1], ny: r[2], restLen: r[3], stiffness: r[4], ballRadius: r[5], tearStrain: r[6] };
+  });
+  var results = [];
+  var current = cases[0];
+  var sim = null, paused = false, acc = 0, last = 0;
+  var exactStiffness = null;
+  var tierMode = 'auto', tier = 0, slow = 0;
+  /* 画质档：只改每帧推进的步数、画布底稿分辨率与网格绘制密度；物理步长与求解器不变，读数与档位无关。 */
+  var TIERS = [
+    { substeps: 14, backing: 1, coarse: false },
+    { substeps: 10, backing: 0.8, coarse: false },
+    { substeps: 7, backing: 0.6, coarse: true }
+  ];
+  var pal = CLOTH.palette();
+  var cam = null, cssW = 0, cssH = 0, backing = 1;
+
+  function radiusValue() { return parseFloat(slRadius.value); }
+  function stiffnessValue() {
+    return exactStiffness !== null ? exactStiffness : CLOTH.sliderToStiffness(parseFloat(slStiff.value));
+  }
+
+  function syncLabels() {
+    $('radius-out').textContent = CLOTH.fmt.radius(radiusValue()) + ' m';
+    $('stiffness-out').textContent = CLOTH.fmt.stiffness(stiffnessValue()) + ' kN/m';
+  }
+
+  function markRow() {
+    var r = radiusValue(), k = stiffnessValue(), rows = tbody.querySelectorAll('tr[data-case]');
+    for (var i = 0; i < rows.length; i++) {
+      var cs = null;
+      for (var q = 0; q < cases.length; q++) if (cases[q].id === rows[i].getAttribute('data-case')) cs = cases[q];
+      var on = cs === current && cs.ballRadius === r && cs.stiffness === k;
+      rows[i].classList.toggle('current', on);
+    }
+  }
+
+  function draw() {
+    if (!sim || !cam) return;
+    ctx.setTransform(backing, 0, 0, backing, 0, 0);
+    var anchor = CLOTH.drawScene(ctx, cam, sim, pal, { tier: tier });
+    readouts.placeLabel(anchor);
+    readouts.update(sim, CLOTH.stats(sim), paused);
+  }
+
+  function resize() {
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2) * TIERS[tier].backing;
+    var w = Math.max(1, Math.round(rect.width * dpr)), h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    cssW = rect.width; cssH = rect.height; backing = dpr;
+    cam = CLOTH.camera(cssW, cssH);
+  }
+
+  function start() {
+    sim = CLOTH.create({
+      nx: current.nx, ny: current.ny, restLen: current.restLen,
+      stiffness: stiffnessValue(), ballRadius: radiusValue(), tearStrain: current.tearStrain
+    });
+    paused = false;
+    acc = 0;
+    btnPause.textContent = '暂停';
+    syncLabels();
+    markRow();
+    draw();
+  }
+
+  function frame(now) {
+    var dtMs = now - last;
+    last = now;
+    if (!paused && sim.status !== 'rest') {
+      acc += Math.min(dtMs, 100) / 1000;
+      var n = 0, cap = TIERS[tier].substeps;
+      while (acc >= C.DT && n < cap && sim.status !== 'rest') {
+        CLOTH.step(sim);
+        acc -= C.DT;
+        n++;
+      }
+      if (acc > C.DT * 2) acc = 0;
+    }
+    if (tierMode === 'auto') {
+      if (dtMs > 30) slow++;
+      else if (slow > 0) slow--;
+      if (slow > 24 && tier < TIERS.length - 1) { tier++; slow = 0; resize(); }
+    }
+    draw();
+    window.requestAnimationFrame(frame);
+  }
+
+  function loadCase(id) {
+    for (var i = 0; i < cases.length; i++) if (cases[i].id === id) current = cases[i];
+    slRadius.value = String(current.ballRadius);
+    slStiff.value = String(CLOTH.stiffnessToSlider(current.stiffness));
+    exactStiffness = current.stiffness;
+    start();
+  }
+
+  /* 首帧预热：先把六组工况各算到静止并写好工况表，再画出第 0 帧，之后才进入逐帧循环。 */
+  function warm() {
+    results = cases.map(function (cs) {
+      var c = CLOTH.runToRest(CLOTH.create(cs));
+      var st = CLOTH.stats(c);
+      return {
+        id: cs.id, nx: cs.nx, ny: cs.ny, restLen: cs.restLen, stiffness: cs.stiffness,
+        ballRadius: cs.ballRadius, tearStrain: cs.tearStrain, contactCount: c.contactCount,
+        peakStrain: c.peak, sag: st.sag, torn: c.torn, brokenCount: c.broken.length, steps: c.stepNo
+      };
+    }).sort(function (a, b) { return b.peakStrain - a.peakStrain; });
+    CLOTH.renderTable(tbody, results);
+  }
+
+  slRadius.addEventListener('input', start);
+  slStiff.addEventListener('input', function () { exactStiffness = null; start(); });
+  btnPause.addEventListener('click', function () {
+    paused = !paused;
+    btnPause.textContent = paused ? '继续' : '暂停';
+    draw();
+  });
+  btnReset.addEventListener('click', start);
+  selTier.addEventListener('change', function () {
+    var v = selTier.value;
+    tierMode = v === 'auto' ? 'auto' : 'fixed';
+    tier = tierMode === 'auto' ? 0 : parseInt(v, 10);
+    slow = 0;
+    resize();
+    draw();
+  });
+  tbody.addEventListener('click', function (e) {
+    var tr = e.target.closest('tr[data-case]');
+    if (tr) loadCase(tr.getAttribute('data-case'));
+  });
+  tbody.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var tr = e.target.closest('tr[data-case]');
+    if (tr) { e.preventDefault(); loadCase(tr.getAttribute('data-case')); }
+  });
+  window.addEventListener('resize', function () { resize(); draw(); });
+
+  warm();
+  resize();
+  loadCase(cases[0].id);
+  window.CLOTH.snapshot = function () {
+    return CLOTH.makeSnapshot({ sim: sim, paused: paused, tier: tier, tierMode: tierMode, results: results });
+  };
+  window.requestAnimationFrame(function (now) {
+    last = now;
+    window.requestAnimationFrame(frame);
+  });
+})();
+</script>
+</body>
+</html>
